@@ -14,7 +14,7 @@ import { getInbox } from "@/lib/inbox-links";
 import { findSignupNewsletterWithScale } from "@/lib/public-newsletters";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { queueSignupEmail } from "@/lib/signup-holds";
-import { getSignupInboxProblem, markFormSignup } from "@/lib/signups";
+import { getReaderSignupProblem, getSignupInboxProblem, markFormSignup } from "@/lib/signups";
 import { normalizeEmail } from "@/lib/validation";
 
 const PER_IP = { name: "subscribe-ip", limit: 5, window: "10 m" };
@@ -22,24 +22,24 @@ const PER_IP = { name: "subscribe-ip", limit: 5, window: "10 m" };
 // A flood from many IPs (list bombing) still needs a look: it fills the list with spam traps. Starter's: bigger plans
 // multiply it (lib/plans.js getSignupScale), so a bigger list's viral moment isn't a flood.
 const PER_NEWSLETTER = { name: "subscribe-newsletter", limit: 300, window: "10 m" };
-const NOT_TAKING_SIGNUPS = "This newsletter is not taking signups";
+const NOT_TAKING_SIGNUPS = "Подписка на эту рассылку сейчас закрыта.";
 
 export async function subscribe(_state, formData) {
 	// People never see this field; bots fill in every input they find.
 	if (formData.get("website")) return { ok: true };
 
 	const email = normalizeEmail(formData.get("email"));
-	if (!email) return { error: "Enter a valid email" };
+	if (!email) return { error: "Введите корректный адрес электронной почты." };
 
 	// Before the rate limit, so a script doesn't use up the signups of the network it shares with readers.
 	const bot = await readBotCheck("signup");
-	if (bot.isBot) return { error: "Couldn't sign you up. Try again in a minute." };
+	if (bot.isBot) return { error: "Не удалось оформить подписку. Попробуйте снова через минуту." };
 	const requestHeaders = await headers();
 	if (await isRateLimited({ ...PER_IP, key: getClientIp(requestHeaders) })) {
-		return { error: "Too many signups from your network. Try again in a few minutes." };
+		return { error: "Слишком много попыток подписки из вашей сети. Попробуйте снова через несколько минут." };
 	}
 	const emailProblem = await getSignupProblem(email);
-	if (emailProblem) return { error: emailProblem };
+	if (emailProblem) return { error: getReaderSignupProblem(emailProblem) };
 
 	const slug = String(formData.get("newsletter") ?? "");
 	// A newsletter's website takes its own signups only, so a script on one can't sign people up to another.

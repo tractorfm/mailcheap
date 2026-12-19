@@ -15,20 +15,20 @@ const HEADERS = { "content-type": "text/html; charset=utf-8", "cache-control": "
 // address, and a visitor gets a few dozen tokens per form every 10 minutes.
 export async function GET(request, { params }) {
 	const { id } = await params;
-	if (!isObjectIdString(id)) return respond(renderNoticePage("This signup form doesn't exist."), 404);
+	if (!isObjectIdString(id)) return respond(renderNoticePage("Такой формы подписки нет."), 404);
 	const visitor = getClientIp(request.headers);
 	if (await isRateLimited({ ...SIGNUP_FORM_RATE_LIMITS.frameLoads, key: `${id}:${visitor}` })) {
-		return respond(renderNoticePage("Too many visits from your network. Try again in a few minutes."), 429);
+		return respond(renderNoticePage("Слишком много запросов из вашей сети. Попробуйте снова через несколько минут."), 429);
 	}
 
 	await connectDb();
 	const newsletter = await findSignupNewsletter(bySignupForm(id));
 	const settings = newsletter ? getSignupForm(newsletter, id) : null;
-	if (!settings?.enabled) return respond(renderNoticePage("Signups are closed for now."), 404);
+	if (!settings?.enabled) return respond(renderNoticePage("Подписка сейчас закрыта."), 404);
 
 	const referer = request.headers.get("referer");
 	const host = getHost(referer);
-	if (!isAllowedHost(host, settings.allowedDomains)) return respond(renderNoticePage("This form doesn't work on this site."), 403);
+	if (!isAllowedHost(host, settings.allowedDomains)) return respond(renderNoticePage("Эта форма подписки не работает на этом сайте."), 403);
 
 	const token = createFormToken({ newsletterId: id, origin: host ? new URL(referer).origin : "" });
 	const html = renderFormPage({ newsletter, settings, endpoint: getSignupFormPaths(id).endpoint, token, botId: isBotIdEnabled() });

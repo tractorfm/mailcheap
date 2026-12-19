@@ -465,7 +465,7 @@ describe("custom code", () => {
 			runWithRequest({ headers: { host, "x-forwarded-for": "198.51.100.210" } }, () => m.archive.subscribe(null, form({ newsletter: slug, email })));
 
 		assert.deepEqual(await subscribeOn(`${own.slug}.${SHARED_DOMAIN}`, other.slug, "stranger@example.org"), {
-			error: "This newsletter is not taking signups",
+			error: "Подписка на эту рассылку сейчас закрыта.",
 		});
 		assert.equal((await subscribeOn(`${own.slug}.${SHARED_DOMAIN}`, own.slug, "reader@example.org")).ok, true);
 		assert.equal((await subscribeOn("localhost:3000", other.slug, "app-reader@example.org")).ok, true, "the app's own pages take any");
@@ -538,7 +538,7 @@ describe("signup texts", () => {
 
 		const pitch = (await findInLayout(newsletter.slug, m.ProviderSubscribe)).newsletter;
 		assert.deepEqual(pitch.texts, SPANISH, "every page's subscribe button and popup");
-		assert.equal(pitch.hasPendingHint, false, "MailCheap's English line goes with its own text only");
+		assert.equal(pitch.hasPendingHint, false, "MailCheap's hint goes with its own text only");
 		const html = renderToStaticMarkup(createElement(m.PitchSubscribe, { newsletter: pitch, readers: 1234 }));
 		for (const text of ["Únete a 1,234 lectores", "Suscribirme", SPANISH.free]) assert.ok(html.includes(text), text);
 		const small = renderToStaticMarkup(createElement(m.PitchSubscribe, { newsletter: pitch, readers: 12 }));
@@ -549,13 +549,13 @@ describe("signup texts", () => {
 		for (const text of ["¡Ya estás dentro!", "El próximo número llega a tu bandeja.", "Revisa tu correo", "Haz clic en el enlace que te enviamos."]) {
 			assert.ok(frame.includes(text), text);
 		}
-		assert.ok(!frame.includes("Promotions"));
+		assert.ok(!frame.includes("Промоакции"));
 		assert.match(renderDonePage({ newsletter: stored, done: { result: "pending" } }), /<h1>Revisa tu correo<\/h1>/);
 		assert.match(renderDonePage({ newsletter: stored, done: { result: "subscribed" } }), /<h1>¡Ya estás dentro!<\/h1>/);
 
 		const escaped = renderFormPage({ newsletter: { ...stored, texts: { subscribedText: "<img src=x onerror=alert(1)>" } }, settings: getSignupForm(stored, newsletter.id), endpoint: "#" });
 		assert.ok(escaped.includes("&lt;img src=x onerror=alert(1)&gt;") && !escaped.includes("<img src=x"), "an owner's text is never HTML");
-		const english = renderFormPage({ newsletter: { ...stored, texts: {} }, settings: getSignupForm(stored, newsletter.id), endpoint: "#" });
-		for (const text of ["You&#39;re in", "Check your inbox", "Promotions"]) assert.ok(english.includes(text), text);
+		const defaults = renderFormPage({ newsletter: { ...stored, texts: {} }, settings: getSignupForm(stored, newsletter.id), endpoint: "#" });
+		for (const text of ["You&#39;re in", "Check your inbox", "Промоакции"]) assert.ok(defaults.includes(text), text);
 	});
 });

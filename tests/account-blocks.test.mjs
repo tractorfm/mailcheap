@@ -465,7 +465,7 @@ describe("a blocked account", () => {
 		assert.deepEqual(await as(user, () => m.contacts.setContactStatus(String(keep._id), "dormant")), refused);
 		assert.deepEqual(await as(user, () => m.contacts.setContactStatus(String(keep._id), "active", true)), refused);
 		const formResult = await anonymous(() => m.archive.subscribe(null, form({ newsletter: user.slug, email: "visitor@example.org" })));
-		assert.deepEqual(formResult, { error: "This newsletter is not taking signups" });
+		assert.deepEqual(formResult, { error: "Подписка на эту рассылку сейчас закрыта." });
 
 		const signup = await callApi("POST", "/api/v1/contacts", { key: signupsKey, body: { newsletter: user.slug, email: "visitor@example.org" } });
 		await flushAfter();

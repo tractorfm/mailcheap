@@ -101,7 +101,7 @@ describe("who gets which colors", () => {
 		assert.match(dark.style, /body\{--background:#0e0e0e;/);
 		assert.doesNotMatch(dark.style, /\.dark body/);
 		assert.match(dark.style, /root\.classList\.add\("dark"\)/, "the whole page, whatever the reader's device");
-		assert.doesNotMatch(dark.footer, /aria-label="Appearance"/, "readers get no switch");
+		assert.doesNotMatch(dark.footer, /aria-label="Оформление"/, "readers get no switch");
 
 		const { key } = await as(user, () => m.apiKeys.createApiKey(null, form({ name: "Agent", level: "full" })));
 		const patch = (theme) => callApi("PATCH", `/api/v1/newsletters/${user.newsletterId}`, { key, body: { theme } });
@@ -113,7 +113,7 @@ describe("who gets which colors", () => {
 		const site = renderWebsite(await storedTheme(user));
 		assert.match(site.style, /\.dark body\{--background:#0e0e0e;/);
 		assert.doesNotMatch(site.style, /<script/);
-		assert.match(site.footer, /aria-label="Appearance"/, "on auto, readers pick theirs");
+		assert.match(site.footer, /aria-label="Оформление"/, "on auto, readers pick theirs");
 		assert.match((await sendTest(user)).html, /<meta name="color-scheme" content="light dark">/);
 
 		assert.equal((await patch({ appearance: "light" })).body.theme.appearance, "light");

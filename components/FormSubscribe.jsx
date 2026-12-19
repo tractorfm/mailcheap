@@ -41,7 +41,7 @@ export default function FormSubscribe({ newsletter, className }) {
 					required
 					autoComplete="email"
 					placeholder="you@example.com"
-					aria-label="Email"
+					aria-label="Электронная почта"
 					className="h-9 min-w-0 flex-1 bg-transparent px-2.5 text-base outline-none placeholder:text-muted-foreground"
 				/>
 				<Button type="submit" disabled={isPending} className="h-9 min-w-24 rounded-md px-4">

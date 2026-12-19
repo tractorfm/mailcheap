@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 import { UNSUBSCRIBABLE_STATUSES } from "@/lib/contact-status";
 import { connectDb } from "@/lib/db";
 import { findNewsletterAnywhere } from "@/lib/public-newsletters";
+import { UNSUBSCRIBE_LABEL } from "@/lib/render-email";
 import { verifyUnsubscribeToken } from "@/lib/unsubscribe";
 import Contact from "@/models/Contact";
 
 // The URL carries the unsubscribe token: keep it out of search results and referrer headers.
 export const metadata = {
-	title: "Unsubscribe",
+	title: "Отписка от рассылки",
 	robots: { index: false, follow: false },
 	referrer: "no-referrer",
 };
@@ -24,7 +25,7 @@ export default async function UnsubscribePage({ searchParams }) {
 	const hasForm = view === "confirm" || view === "error";
 
 	return (
-		<main className="flex min-h-dvh items-center justify-center bg-background px-4 py-16">
+		<main lang="ru" className="flex min-h-dvh items-center justify-center bg-background px-4 py-16">
 			<StyleTheme theme={subscription?.theme} />
 			<div className="w-full max-w-sm rounded-xl bg-card p-6 text-center shadow-border sm:p-8">
 				<div className="mx-auto flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -39,7 +40,7 @@ export default async function UnsubscribePage({ searchParams }) {
 					<form method="post" action={`/api/unsubscribe?token=${validToken}`} className="mt-6">
 						<input type="hidden" name="source" value="page" />
 						<Button type="submit" size="lg" className="w-full">
-							Unsubscribe
+							{UNSUBSCRIBE_LABEL}
 						</Button>
 					</form>
 				)}
@@ -75,28 +76,27 @@ function getView({ reference, status, subscription }) {
 }
 
 function getCopy(view, newsletterName) {
-	const name = newsletterName || "this newsletter";
+	const name = newsletterName ? `рассылки «${newsletterName}»` : "этой рассылки";
 	return {
 		invalid: {
 			icon: Link2Off,
-			title: "This link doesn't work",
-			description:
-				"Open the unsubscribe link from the email again, or reply to the email to ask to be removed.",
+			title: "Ссылка не работает",
+			description: "Откройте ссылку для отписки из письма ещё раз или ответьте на письмо с просьбой отписать вас.",
 		},
 		confirm: {
 			icon: MailX,
-			title: `Unsubscribe from ${name}?`,
-			description: "You'll stop receiving its emails.",
+			title: `Отписаться от ${name}?`,
+			description: "Вы больше не будете получать эти письма.",
 		},
 		error: {
 			icon: CircleAlert,
-			title: "Something went wrong",
-			description: `You're still subscribed to ${name}. Try again in a minute.`,
+			title: "Не удалось отписаться",
+			description: "Подписка ещё действует. Попробуйте снова через минуту.",
 		},
 		done: {
 			icon: MailCheck,
-			title: "You're unsubscribed",
-			description: `You won't receive emails from ${name} anymore.`,
+			title: "Вы отписались",
+			description: `Вы больше не будете получать письма от ${name}.`,
 		},
 	}[view];
 }

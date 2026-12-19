@@ -29,7 +29,7 @@ export default async function ArchiveLayout({ children, params }) {
 			{isBotIdEnabled() && <ScriptBotId protect={BOTID_WEBSITE} />}
 			{analytics && <ScriptWebsiteAnalytics analytics={analytics} />}
 			{newsletter.customCode && ownDomain && <ScriptWebsiteCode ownDomain={ownDomain} />}
-			<div className="flex min-h-dvh flex-col">
+			<div lang="ru" className="flex min-h-dvh flex-col">
 				<HeaderArchive newsletter={newsletter} indexHref={index} />
 				<main className="flex-1">{children}</main>
 				<FooterArchive newsletter={newsletter} indexHref={index} />

@@ -103,7 +103,7 @@ test("the prompt for an AI agent says what MailCheap is, gives both codes and th
 	);
 	assert.ok(text.includes("It comes in two versions: pick the one that fits my site."));
 	assert.ok(text.includes(`\`\`\`html\n${code.script}\n\`\`\``) && text.includes(`\`\`\`html\n${code.html}\n\`\`\``), "both codes");
-	assert.ok(text.includes(`<iframe src="${appUrl}/embed/${NEWSLETTER_ID}" title="Newsletter signup"`), "the frame, for a component");
+	assert.ok(text.includes(`<iframe src="${appUrl}/embed/${NEWSLETTER_ID}" title="Подписка на рассылку"`), "the frame, for a component");
 	assert.ok(text.includes('{ type: "mailcheap:height", height }, checking they come from https://mailcheap.test.'));
 	assert.ok(text.includes('the header Accept: application/json. It answers { "ok": true, "pending": false }'), "the plain form from fetch");
 	assert.ok(text.includes(`- How the form works: ${appUrl}/help/website#form-on-your-site`) && text.includes(`${appUrl}/llms.txt`));
@@ -267,8 +267,9 @@ describe("signups from forms on other sites", () => {
 
 		const page = await m.done.GET(new Request(response.headers.get("location")), { params: Promise.resolve({ id: user.newsletterId }) });
 		const html = await page.text();
+		assert.match(html, /<html lang="ru">/);
 		assert.ok(html.includes("You&#39;re in") || html.includes("You're in"));
-		assert.ok(html.includes("Back to reader-blog.example"));
+		assert.ok(html.includes("Вернуться на reader-blog.example"));
 	});
 
 	test("the plain form's fields posted with fetch answer in JSON, as the AI agent's prompt says", async () => {
@@ -281,7 +282,7 @@ describe("signups from forms on other sites", () => {
 		assert.deepEqual(await response.json(), { ok: true, pending: false, inbox: null });
 		assert.equal((await findContact(user, "fetched@example.org")).sourceDomain, "agent-site.example");
 		const refused = await post(user.newsletterId, { email: "nope" }, { json: false, headers: { accept: "application/json", origin: "https://agent-site.example" } });
-		assert.deepEqual([refused.status, await refused.json()], [400, { error: "Enter a valid email" }]);
+		assert.deepEqual([refused.status, await refused.json()], [400, { error: "Введите корректный адрес электронной почты." }]);
 	});
 
 	test("a signup form's page starts on the AI agent's prompt, before the script and the HTML", async () => {
@@ -364,7 +365,7 @@ describe("signups from forms on other sites", () => {
 			inbox: null,
 		});
 		const tooFast = await post(id, { email: "fast@example.org", token: token(id, "https://site.example", 0) });
-		assert.deepEqual([tooFast.status, (await tooFast.json()).error], [400, "One second, then try again."]);
+		assert.deepEqual([tooFast.status, (await tooFast.json()).error], [400, "Подождите секунду и попробуйте снова."]);
 		const expired = await post(id, { email: "old@example.org", token: token(id, "https://site.example", 25 * 3600) });
 		assert.equal(expired.status, 400);
 		const otherForm = await post(id, { email: "other@example.org", token: token(NEWSLETTER_ID, "https://site.example") });
@@ -398,7 +399,7 @@ describe("signups from forms on other sites", () => {
 		const id = user.newsletterId;
 		// A script names a listed site in the Origin no browser elsewhere would send.
 		const forged = await post(id, { email: "forged@example.org" }, { headers: { origin: "https://example.com", referer: "https://example.com/" } });
-		assert.deepEqual([forged.status, (await forged.json()).error], [403, "This form doesn't take signups on this site"]);
+		assert.deepEqual([forged.status, (await forged.json()).error], [403, "Через эту форму нельзя подписаться на этом сайте."]);
 		await flushAfter();
 		const alerts = platformEmails.filter(({ subject }) => subject === "[MailCheap] HTML signup form refused");
 		assert.deepEqual(alerts.at(-1)?.to, ["embed-forged@example.com"], "its owner learns the plain form is off");
@@ -408,7 +409,7 @@ describe("signups from forms on other sites", () => {
 		await withEnv({ VERCEL: "1" }, async () => {
 			setBotIdVerdict("bot");
 			const refused = await post(id, { email: "scripted@example.org", token: scripted });
-			assert.deepEqual([refused.status, (await refused.json()).error], [403, "Couldn't sign you up. Try again from the form."]);
+			assert.deepEqual([refused.status, (await refused.json()).error], [403, "Не удалось оформить подписку. Попробуйте ещё раз через форму."]);
 			setBotIdVerdict("human");
 			assert.equal((await post(id, { email: "person@example.org", token: scripted })).status, 200);
 		});
@@ -422,7 +423,7 @@ describe("signups from forms on other sites", () => {
 		await withEnv({ VERCEL: "1" }, async () => {
 			setBotIdVerdict("error");
 			const refused = await post(listed.newsletterId, { email: "down@example.org", token: token(listed.newsletterId, "https://example.com") });
-			assert.deepEqual([refused.status, (await refused.json()).error], [403, "Couldn't sign you up. Try again from the form."]);
+			assert.deepEqual([refused.status, (await refused.json()).error], [403, "Не удалось оформить подписку. Попробуйте ещё раз через форму."]);
 			const through = await post(open.newsletterId, { email: "down@example.org", token: token(open.newsletterId, "https://site.example") });
 			assert.equal(through.status, 200, "a BotID problem never costs a form without sites listed a signup");
 			setBotIdVerdict("human");
@@ -440,7 +441,7 @@ describe("signups from forms on other sites", () => {
 		const replayed = await post(id, { email: "second@example.org", token: once });
 		assert.deepEqual(
 			[replayed.status, (await replayed.json()).error],
-			[400, "This form was already used. Reload the page to sign up another address."]
+			[400, "Эта форма уже была отправлена. Обновите страницу, чтобы подписать другой адрес."]
 		);
 		const together = await Promise.all(["race-one", "race-two"].map((name) => post(id, { email: `${name}@example.org`, token: token(id, "https://site.example") })));
 		assert.deepEqual(together.map(({ status }) => status), [200, 200], "each token is its own");
@@ -497,7 +498,7 @@ describe("signups from forms on other sites", () => {
 		const emailsBefore = platformEmails.length;
 		for (const email of ["flood-one@example.org", "flood-two@example.org"]) {
 			const refused = await plain(email);
-			assert.deepEqual([refused.status, (await refused.json()).error], [429, "This form is busy. Try again in a few minutes."]);
+			assert.deepEqual([refused.status, (await refused.json()).error], [429, "Форма перегружена. Попробуйте снова через несколько минут."]);
 			await flushAfter();
 		}
 		const alerts = platformEmails.slice(emailsBefore).filter(({ subject }) => subject === "[MailCheap] Signup form paused");
@@ -558,7 +559,7 @@ describe("signups from forms on other sites", () => {
 		assert.equal(first.ok, true, JSON.stringify(first));
 		assert.equal((await onEmbed("testreader+embedded@googlemail.com")).status, 200);
 		assert.equal((await onArchive("test.reader+second@gmail.com")).ok, true);
-		const denied = "This address signed up too many times today. Try again tomorrow.";
+		const denied = "С этого адреса сегодня уже слишком часто подписывались. Попробуйте завтра.";
 		const blockedEmbed = "testreader+fourth@gmail.com";
 		const blockedArchive = "testreader+fifth@googlemail.com";
 		const response = await onEmbed(blockedEmbed);
@@ -590,7 +591,7 @@ describe("signups from forms on other sites", () => {
 	test("a form that's off, or an account without a plan, takes no signups", async () => {
 		const user = await customer("embed-off@example.com", { signupForm: { enabled: false } });
 		const off = await post(user.newsletterId, { email: "nobody@example.org", token: token(user.newsletterId, "https://site.example") });
-		assert.deepEqual([off.status, (await off.json()).error], [404, "This form isn't taking signups"]);
+		assert.deepEqual([off.status, (await off.json()).error], [404, "Подписка через эту форму сейчас закрыта."]);
 		const frame = await m.frame.GET(new Request(`http://localhost:3000/embed/${user.newsletterId}`), {
 			params: Promise.resolve({ id: user.newsletterId }),
 		});
@@ -709,8 +710,8 @@ describe("signups from forms on other sites", () => {
 		const pending = m.tokens.createDoneToken({ result: "pending", back: "https://site.example/" });
 		assert.ok((await (await open(pending)).text()).includes("Check your inbox"));
 		const changed = await (await open(`${pending.slice(0, -2)}xx`)).text();
-		assert.ok(changed.includes("That didn&#39;t work") || changed.includes("That didn't work"));
-		assert.ok(!changed.includes("Back to"));
+		assert.ok(changed.includes("Не удалось подписаться"));
+		assert.ok(!changed.includes("Вернуться на"));
 	});
 
 	test("the dashboard refuses the form's settings it can't keep", async () => {

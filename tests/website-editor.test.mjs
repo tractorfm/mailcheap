@@ -170,8 +170,8 @@ describe("the preview", () => {
 		assert.match(preview({ view: "subscribed", draft: { texts: { subscribed: "¡Listo!" } } }), /¡Listo! The next issue lands in your inbox\./);
 		const pending = preview({ view: "pending" });
 		assert.match(pending, /Check your inbox/);
-		assert.match(pending, /Not in your inbox\? Check Promotions or Spam\./, "the English hint goes with MailCheap's own text");
-		assert.doesNotMatch(preview({ view: "pending", draft: { texts: { pendingText: "Revisa tu correo." } } }), /Not in your inbox/);
+		assert.match(pending, /Не нашли письмо\? Проверьте папки «Промоакции» и «Спам»\./, "the hint goes with MailCheap's own text");
+		assert.doesNotMatch(preview({ view: "pending", draft: { texts: { pendingText: "Revisa tu correo." } } }), /Не нашли письмо/);
 		assert.doesNotMatch(pending, /you@example\.com<\/span>.*Subscribe<\/span><\/div>/, "the form gives way");
 	});
 
@@ -181,7 +181,7 @@ describe("the preview", () => {
 			{ id: "2", subject: "Cinco herramientas", previewText: "", date: null, images: {} },
 		];
 		const html = preview({ issues, mode: "dark" });
-		assert.match(html, /Latest issue.*Lo que aprendí.*All issues.*Cinco herramientas/);
+		assert.match(html, /Последний выпуск.*Lo que aprendí.*Все выпуски.*Cinco herramientas/);
 		assert.match(html, /src="https:\/\/cdn\.example\.com\/dark\.png"/);
 		assert.doesNotMatch(html, /light\.png|Notes from the road/);
 	});

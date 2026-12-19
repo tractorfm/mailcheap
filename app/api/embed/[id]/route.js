@@ -18,7 +18,7 @@ import {
 	isAllowedHost,
 } from "@/lib/signup-form";
 import { MAX_FORM_AGE_MS, MIN_FILL_MS, createDoneToken, readFormToken } from "@/lib/signup-form-token";
-import { addSignup, getSignupInboxProblem } from "@/lib/signups";
+import { addSignup, getReaderSignupProblem, getSignupInboxProblem } from "@/lib/signups";
 import { isObjectIdString, isPlainObject, normalizeEmail } from "@/lib/validation";
 
 // Signups from the forms owners paste on their own sites (lib/signup-form.js). The framed form posts JSON from its own
@@ -35,9 +35,9 @@ const {
 	perNewsletterPlainDaily: PER_NEWSLETTER_PLAIN_DAILY,
 	perToken: PER_TOKEN,
 } = SIGNUP_FORM_RATE_LIMITS;
-const FORM_OFF = "This form isn't taking signups";
-const NOT_A_BROWSER = "Couldn't sign you up. Try again from the form.";
-const OTHER_SITE = "This form doesn't take signups on this site";
+const FORM_OFF = "Подписка через эту форму сейчас закрыта.";
+const NOT_A_BROWSER = "Не удалось оформить подписку. Попробуйте ещё раз через форму.";
+const OTHER_SITE = "Через эту форму нельзя подписаться на этом сайте.";
 const WINDOWS = { "10 m": "10 minutes", "1 d": "a day" };
 const CORS_HEADERS = {
 	"access-control-allow-origin": "*",
@@ -54,12 +54,12 @@ export async function POST(request, { params }) {
 	const { id } = await params;
 	const reply = createReply(request, id);
 	const fields = await readFields(request);
-	if (!fields) return reply.error(400, "Enter a valid email");
+	if (!fields) return reply.error(400, "Введите корректный адрес электронной почты.");
 	// People never see this field; bots fill in every input they find.
 	if (fields.website) return reply.done({ result: "subscribed" });
 	if (!isObjectIdString(id)) return reply.error(404, FORM_OFF);
 	if (await isRateLimited({ ...PER_IP, key: getClientIp(request.headers) })) {
-		return reply.error(429, "Too many signups from your network. Try again in a few minutes.");
+		return reply.error(429, "Слишком много попыток подписки из вашей сети. Попробуйте снова через несколько минут.");
 	}
 
 	await connectDb();
@@ -75,8 +75,8 @@ export async function POST(request, { params }) {
 	let isVerified = false;
 	if (fields.token) {
 		formToken = readFormToken(fields.token, { newsletterId: id });
-		if (!formToken || formToken.age > MAX_FORM_AGE_MS) return reply.error(400, "This form expired. Reload the page and try again.");
-		if (formToken.age < MIN_FILL_MS) return reply.error(400, "One second, then try again.");
+		if (!formToken || formToken.age > MAX_FORM_AGE_MS) return reply.error(400, "Срок действия формы истёк. Обновите страницу и попробуйте снова.");
+		if (formToken.age < MIN_FILL_MS) return reply.error(400, "Подождите секунду и попробуйте снова.");
 		// With sites listed, BotID is what stops a script that names one of them, so a check that fails refuses the signup.
 		const failClosed = settings.allowedDomains.length > 0;
 		const bot = await readBotCheck("signup from a form on another site", { failClosed });
@@ -95,9 +95,9 @@ export async function POST(request, { params }) {
 	if (!isAllowedHost(host, settings.allowedDomains)) return reply.error(403, OTHER_SITE);
 
 	const email = normalizeEmail(fields.email);
-	if (!email) return reply.error(400, "Enter a valid email");
+	if (!email) return reply.error(400, "Введите корректный адрес электронной почты.");
 	const problem = await getSignupProblem(email);
-	if (problem) return reply.error(400, problem);
+	if (problem) return reply.error(400, getReaderSignupProblem(problem));
 
 	// The script form's limit grows with the plan; the plain form, which can't prove a browser sent it, keeps its own.
 	const isPlain = !fields.token;
@@ -105,11 +105,11 @@ export async function POST(request, { params }) {
 	for (const limit of isPlain ? [PER_NEWSLETTER_PLAIN, PER_NEWSLETTER_PLAIN_DAILY] : [perNewsletter]) {
 		if (!(await isRateLimited({ ...limit, key: String(newsletter._id) }))) continue;
 		await alertFlood(newsletter, { limit, isPlain });
-		return reply.error(429, "This form is busy. Try again in a few minutes.");
+		return reply.error(429, "Форма перегружена. Попробуйте снова через несколько минут.");
 	}
 	// A typo doesn't use up the token, and two posts of the same token can't both get through.
 	if (formToken && (await isRateLimited({ ...PER_TOKEN, key: formToken.id }))) {
-		return reply.error(400, "This form was already used. Reload the page to sign up another address.");
+		return reply.error(400, "Эта форма уже была отправлена. Обновите страницу, чтобы подписать другой адрес.");
 	}
 	const inboxProblem = await getSignupInboxProblem(email);
 	if (inboxProblem) return reply.error(429, inboxProblem);

@@ -17,11 +17,11 @@ export default function FormKeep({ token, newsletterName, archiveUrl }) {
 
 	if (state?.ok) {
 		return (
-			<CardNotice icon={MailCheck} tone="success" title={`You'll keep getting ${newsletterName}`}>
-				Thanks for letting me know. The next issue lands in your inbox.
+			<CardNotice icon={MailCheck} tone="success" title={`Подписка на рассылку «${newsletterName}» продлена`}>
+				Спасибо! Следующий выпуск придёт вам на почту.
 				{archiveUrl && (
 					<Button asChild size="lg" variant="outline" className="mt-6 w-full">
-						<a href={archiveUrl}>Read past issues</a>
+						<a href={archiveUrl}>Читать прошлые выпуски</a>
 					</Button>
 				)}
 			</CardNotice>
@@ -30,11 +30,11 @@ export default function FormKeep({ token, newsletterName, archiveUrl }) {
 
 	if (state?.error === "invalid") {
 		return (
-			<CardNotice icon={Link2Off} title="This link doesn't work">
-				It may be older than 90 days, or you unsubscribed. Sign up again to get {newsletterName}.
+			<CardNotice icon={Link2Off} title="Ссылка не работает">
+				Возможно, прошло больше 90 дней или вы отписались. Подпишитесь снова, чтобы получать рассылку «{newsletterName}».
 				{archiveUrl && (
 					<Button asChild size="lg" variant="outline" className="mt-6 w-full">
-						<a href={archiveUrl}>Sign up again</a>
+						<a href={archiveUrl}>Подписаться снова</a>
 					</Button>
 				)}
 			</CardNotice>
@@ -45,15 +45,15 @@ export default function FormKeep({ token, newsletterName, archiveUrl }) {
 		<CardNotice
 			icon={isPending ? Loader2 : HeartHandshake}
 			spin={isPending}
-			title={`Keep getting ${newsletterName}?`}
+			title={`Продлить подписку на рассылку «${newsletterName}»?`}
 		>
 			{state?.error === "busy"
-				? "Too many clicks from your network. Try again in a few minutes."
+				? "Слишком много запросов из вашей сети. Попробуйте снова через несколько минут."
 				: state?.error
-					? "That didn't go through. Try again in a minute."
-					: "One click and it keeps coming."}
+					? "Не удалось продлить подписку. Попробуйте снова через минуту."
+					: "Подтвердите, что хотите и дальше получать рассылку."}
 			<Button size="lg" disabled={isPending} onClick={() => startTransition(keep)} className="mt-6 w-full">
-				{isPending ? "Saving…" : "Yes, keep sending it"}
+				{isPending ? "Сохраняем…" : "Да, оставить подписку"}
 			</Button>
 		</CardNotice>
 	);

@@ -8,7 +8,7 @@ export default function BylineAuthor({ author, className }) {
 		<span className={cn("flex min-w-0 items-center gap-2", className)}>
 			{author.imageUrl && <AvatarUser name={author.name} image={author.imageUrl} size={24} />}
 			<span className="truncate">
-				By <span className="font-medium text-foreground">{author.name}</span>
+				Автор: <span className="font-medium text-foreground">{author.name}</span>
 			</span>
 		</span>
 	);

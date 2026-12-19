@@ -50,7 +50,7 @@ test("recipient emails carry a personal unsubscribe link and one-click headers",
 	assert.ok(!email.html.includes(UNSUBSCRIBE_PLACEHOLDER));
 	assert.ok(!email.text.includes(UNSUBSCRIBE_PLACEHOLDER));
 	assert.ok(email.html.includes(`href="${email.unsubscribeUrl}"`));
-	assert.ok(email.text.includes(`Unsubscribe: ${email.unsubscribeUrl}`));
+	assert.ok(email.text.includes(`Отписаться: ${email.unsubscribeUrl}`));
 	assert.deepEqual(verifyUnsubscribeToken(token), {
 		contactId: contact._id,
 		newsletterId: newsletter._id,
@@ -81,7 +81,7 @@ test("issues link to their archive page; drafts to the one their subject gives",
 
 	const sent = buildRecipientEmail({ campaign: issue, newsletter: archived, contact });
 	assert.ok(sent.html.includes('href="https://mail.example.com/archive/weekly/p/issue-12-is-out"'));
-	assert.ok(sent.text.startsWith("Read online: https://mail.example.com/archive/weekly/p/issue-12-is-out"));
+	assert.ok(sent.text.startsWith("Читать в браузере: https://mail.example.com/archive/weekly/p/issue-12-is-out"));
 
 	const draft = buildRecipientEmail({ campaign: { ...issue, archiveSlug: undefined }, newsletter: archived, contact });
 	assert.ok(draft.html.includes('href="https://mail.example.com/archive/weekly/p/issue-12"'));

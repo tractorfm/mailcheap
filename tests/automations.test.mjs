@@ -185,7 +185,7 @@ describe("a person on their way", () => {
 		assert.ok(html.startsWith('<!doctype html>\n<html lang="it"><head><title>Ciao</title><style>p{color:#111}</style></head><body>'), html.slice(0, 160));
 		assert.match(html, /<body>(?:<img [^>]*>)?<div style="display:none;[^"]*" data-preheader>Dentro Sereno/);
 		assert.ok(html.includes("<p>Ciao amica</p>"));
-		assert.ok(html.includes("You're receiving this because you subscribed to designed news."));
+		assert.ok(html.includes("Вы получили это письмо, потому что подписаны на «designed news»."));
 		assert.doesNotMatch(html, /&lt;!doctype/i, "its doctype never shows as text");
 		assert.doesNotMatch(text, /doctype|&zwnj;/i);
 		const stored = await m.Automation.findOne({ accountId: user.accountId, _id: automation.id }).lean();

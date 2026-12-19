@@ -34,6 +34,8 @@ export default function ProviderSubscribe({ newsletter, readers, children }) {
 			{children}
 			<Dialog open={Boolean(openedBy)} onOpenChange={onOpenChange}>
 				<DialogContent
+					lang="ru"
+					closeLabel="Закрыть"
 					aria-describedby={undefined}
 					onOpenAutoFocus={onOpenAutoFocus}
 					className="p-8 pt-10 sm:max-w-md"

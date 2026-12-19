@@ -17,13 +17,13 @@ export default function FormConfirm({ token, newsletterName, fromName, fromEmail
 
 	if (state?.ok) {
 		return (
-			<CardNotice icon={MailCheck} tone="success" title="You're in">
-				The next issue of {newsletterName} comes from{" "}
+			<CardNotice icon={MailCheck} tone="success" title="Подписка подтверждена">
+				Следующий выпуск рассылки «{newsletterName}» придёт от{" "}
 				<span className="font-medium text-foreground">{fromName || fromEmail}</span>
-				{fromName && ` (${fromEmail})`}. If it lands in Promotions, drag it to Primary.
+				{fromName && ` (${fromEmail})`}. Если письмо попадёт в «Промоакции», переместите его в «Несортированные».
 				{archiveUrl && (
 					<Button asChild size="lg" variant="outline" className="mt-6 w-full">
-						<a href={archiveUrl}>Read past issues</a>
+						<a href={archiveUrl}>Читать прошлые выпуски</a>
 					</Button>
 				)}
 			</CardNotice>
@@ -32,8 +32,8 @@ export default function FormConfirm({ token, newsletterName, fromName, fromEmail
 
 	if (state?.error === "invalid") {
 		return (
-			<CardNotice icon={Link2Off} title="This link doesn't work">
-				It may be older than 30 days. Sign up again and use the newest confirmation email.
+			<CardNotice icon={Link2Off} title="Ссылка не работает">
+				Возможно, прошло больше 30 дней. Подпишитесь снова и откройте ссылку из нового письма.
 			</CardNotice>
 		);
 	}
@@ -42,15 +42,15 @@ export default function FormConfirm({ token, newsletterName, fromName, fromEmail
 		<CardNotice
 			icon={isPending ? Loader2 : MailCheck}
 			spin={isPending}
-			title={`Confirm your subscription to ${newsletterName}`}
+			title={`Подтвердите подписку на рассылку «${newsletterName}»`}
 		>
 			{state?.error === "busy"
-				? "Too many clicks from your network. Try again in a few minutes."
+				? "Слишком много запросов из вашей сети. Попробуйте снова через несколько минут."
 				: state?.error
-					? "That didn't go through. Try again in a minute."
-					: "One click and the next issue lands in your inbox."}
+					? "Не удалось подтвердить подписку. Попробуйте снова через минуту."
+					: "Подтвердите подписку, чтобы получить следующий выпуск."}
 			<Button size="lg" disabled={isPending} onClick={() => startTransition(confirm)} className="mt-6 w-full">
-				{isPending ? "Confirming…" : "Confirm my subscription"}
+				{isPending ? "Подтверждаем…" : "Подтвердить подписку"}
 			</Button>
 		</CardNotice>
 	);

@@ -41,22 +41,22 @@ function readLinks(html) {
 
 test("the editor's footer has the email footer's lines", () => {
 	const email = renderEmail({ format: "rich", html: "<p>Hi</p>", newsletter });
-	const reason = "You're receiving this because you subscribed to Field notes.";
+	const reason = "Вы получили это письмо, потому что подписаны на «Field notes».";
 	assert.ok(email.html.includes(`${reason} <a `), "Unsubscribe follows the first sentence, on its line");
-	assert.match(email.html, />Unsubscribe<\/a><br>1 Main St, Springfield/);
+	assert.match(email.html, />Отписаться<\/a><br>1 Main St, Springfield/);
 	// Plain text keeps the unsubscribe address on a line of its own.
-	assert.deepEqual(email.text.split("\n").slice(-4), ["—", reason, `Unsubscribe: ${UNSUBSCRIBE_PLACEHOLDER}`, "1 Main St, Springfield"]);
+	assert.deepEqual(email.text.split("\n").slice(-4), ["—", reason, `Отписаться: ${UNSUBSCRIBE_PLACEHOLDER}`, "1 Main St, Springfield"]);
 
 	const footer = renderFooter();
-	assert.deepEqual(readParagraphs(footer), [`${reason} Unsubscribe`, "1 Main St, Springfield"]);
-	assert.ok(readText(footer).startsWith(`${reason} Unsubscribe 1 Main St, Springfield Added to every email`));
+	assert.deepEqual(readParagraphs(footer), [`${reason} Отписаться`, "1 Main St, Springfield"]);
+	assert.ok(readText(footer).startsWith(`${reason} Отписаться 1 Main St, Springfield Added to every email`));
 });
 
 test("a name is escaped in the email and shown as it is in the editor", () => {
 	const name = "Tom & Jerry <weekly>";
 	const { html } = renderEmail({ format: "rich", html: "<p>Hi</p>", newsletter: { ...newsletter, name } });
-	assert.ok(html.includes("You're receiving this because you subscribed to Tom &amp; Jerry &lt;weekly&gt;. <a "));
-	assert.ok(readText(renderFooter({ name })).startsWith(`You're receiving this because you subscribed to ${name}.`));
+	assert.ok(html.includes("Вы получили это письмо, потому что подписаны на «Tom &amp; Jerry &lt;weekly&gt;». <a "));
+	assert.ok(readText(renderFooter({ name })).startsWith(`Вы получили это письмо, потому что подписаны на «${name}».`));
 });
 
 test("the newsletter's admins get links to edit its name and address, in a new tab", () => {
@@ -69,11 +69,11 @@ test("the newsletter's admins get links to edit its name and address, in a new t
 
 	const member = renderFooter({ role: "member" });
 	assert.deepEqual(readLinks(member), []);
-	assert.ok(readText(member).includes("Unsubscribe 1 Main St, Springfield Added to every email"));
+	assert.ok(readText(member).includes("Отписаться 1 Main St, Springfield Added to every email"));
 });
 
 test("without a postal address, the footer links to adding one", () => {
 	const html = renderFooter({ postalAddress: "" });
-	assert.ok(readText(html).includes("Unsubscribe Added to every email"));
+	assert.ok(readText(html).includes("Отписаться Added to every email"));
 	assert.deepEqual(readLinks(html)[1], { label: "Add a postal address", href: "/newsletters/sender#postal-address", target: "_blank" });
 });

@@ -7,7 +7,6 @@ import { loadArchiveAuthor } from "@/lib/archive-author";
 import { getArchiveNewsletter, listArchiveIssues } from "@/lib/archive-data";
 import { getArchiveUrls } from "@/lib/archive-hosts";
 import { getAuthorSeo } from "@/lib/archive-seo";
-import { formatNumber } from "@/lib/format";
 
 export const revalidate = 3600;
 
@@ -61,14 +60,14 @@ export default async function AuthorPage({ params }) {
 						</p>
 					)}
 					<p style={{ "--stagger": 3 }} className="mt-3 text-sm text-muted-foreground tabular-nums animate-enter">
-						Writes{" "}
+						Автор рассылки{" "}
 						<a
 							href={urls.index}
 							className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
 						>
 							{newsletter.name}
 						</a>{" "}
-						· {formatNumber(issues.length)} issues
+						· Выпусков: {issues.length.toLocaleString("ru")}
 					</p>
 					<div style={{ "--stagger": 4 }} className="mt-6 animate-enter">
 						<LinksSocial links={socialLinks} />
@@ -79,7 +78,7 @@ export default async function AuthorPage({ params }) {
 			{issues.length > 0 && (
 				<section className="mx-auto max-w-5xl px-5 pb-24">
 					<h2 className="mb-6 border-b border-border/60 pb-4 text-sm font-medium text-muted-foreground">
-						Issues by {firstName}
+						Выпуски автора · {firstName}
 					</h2>
 					<ol className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
 						{issues.map((issue, index) => (

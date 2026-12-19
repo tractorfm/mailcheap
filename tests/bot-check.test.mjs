@@ -103,7 +103,7 @@ describe("the forms BotID checks", () => {
 		const signUp = (email) => anonymous(() => m.archive.subscribe(null, form({ newsletter: "bot-notes", email })));
 		await withEnv(ON_VERCEL, async () => {
 			setBotIdVerdict("bot");
-			assert.deepEqual(await signUp("script@example.org"), { error: "Couldn't sign you up. Try again in a minute." });
+			assert.deepEqual(await signUp("script@example.org"), { error: "Не удалось оформить подписку. Попробуйте снова через минуту." });
 			setBotIdVerdict("human");
 			assert.equal((await signUp("reader@example.org")).ok, true);
 		});

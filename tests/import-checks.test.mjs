@@ -236,7 +236,7 @@ describe("contact imports", () => {
 		assert.equal((await signup("info@acme.com")).status, 201, "a role address someone signs up with");
 
 		const formResult = await anonymous(() => m.archive.subscribe(null, form({ newsletter: "signup-checks", email: "kim@yaho.com" })));
-		assert.deepEqual(formResult, { error: "Did you mean kim@yahoo.com?" });
+		assert.deepEqual(formResult, { error: "Возможно, вы имели в виду kim@yahoo.com?" });
 		assert.equal((await anonymous(() => m.archive.subscribe(null, form({ newsletter: "signup-checks", email: "kim@yahoo.com" })))).ok, true);
 
 		const emails = (await m.Contact.find({ accountId: user.accountId, newsletterId: newsletter }).lean()).map(({ email }) => email).sort();

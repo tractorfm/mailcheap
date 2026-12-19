@@ -41,11 +41,11 @@ export function CardConfirmEmail({ email, inbox, texts, hasHint, className }) {
 			{inbox && (
 				<Button asChild size="lg" className="mt-4 w-full">
 					<a href={inbox.url} target="_blank" rel="noopener noreferrer">
-						Open {inbox.name}
+						Открыть {inbox.name}
 					</a>
 				</Button>
 			)}
-			{hasHint && <p className="mt-3 text-xs text-foreground/60">Not in your inbox? Check Promotions or Spam.</p>}
+			{hasHint && <p className="mt-3 text-xs text-foreground/60">Не нашли письмо? Проверьте папки «Промоакции» и «Спам».</p>}
 		</div>
 	);
 }

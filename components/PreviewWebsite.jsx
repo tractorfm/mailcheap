@@ -60,12 +60,12 @@ export default function PreviewWebsite({ theme, mode, newsletter, draft, view = 
 			</section>
 
 			<section className="px-5 pb-12">
-				<h2 className="mb-4 text-sm font-medium text-muted-foreground">Latest issue</h2>
+				<h2 className="mb-4 text-sm font-medium text-muted-foreground">Последний выпуск</h2>
 				<CardIssueMock issue={latest} mode={shownMode} isFeatured />
 			</section>
 			{rest.length > 0 && (
 				<section className="px-5 pb-12">
-					<h2 className="mb-6 border-b border-border/60 pb-4 text-sm font-medium text-muted-foreground">All issues</h2>
+					<h2 className="mb-6 border-b border-border/60 pb-4 text-sm font-medium text-muted-foreground">Все выпуски</h2>
 					<ol className="grid gap-x-6 gap-y-10 @lg:grid-cols-2">
 						{rest.map((issue) => (
 							<li key={issue.id}>

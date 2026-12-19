@@ -258,7 +258,7 @@ describe("the never-email list", () => {
 			[true, { code: "validation_failed", message: UNDELIVERABLE, reason: "address_rejected" }]
 		);
 		assert.deepEqual(await addByHand(bob, "dead@example.org"), { error: UNDELIVERABLE });
-		assert.deepEqual(await addOnArchive(bob, "dead@example.org"), { error: UNDELIVERABLE });
+		assert.deepEqual(await addOnArchive(bob, "dead@example.org"), { error: "На этот адрес не удаётся доставить письма." });
 		assert.equal((await addByApi(bob, "janedoe+hi@gmail.com")).status, 201);
 		await flushAfter();
 

@@ -180,7 +180,7 @@ test("Preview, right above Duplicate in a sent campaign's ⋯ menu, shows the em
 	assert.deepEqual(email, clickMapEmail, "the same email as the click map, its reader picker included");
 	assert.ok(clicks && !("clicks" in email), "without the clicks the click map shows on it");
 	assert.match(html, /href="https:\/\/example\.com\/story"/);
-	assert.match(html, />Read online<\/a>/, "with the Read online link its emails had");
+	assert.match(html, />Читать в браузере<\/a>/, "with the Read online link its emails had");
 	assert.ok(!html.includes(UNSUBSCRIBE_PLACEHOLDER), "an unsubscribe link that goes nowhere");
 	assert.doesNotMatch(html, /data-link-key/);
 	assert.match(clickMapHtml, /data-link-key/);

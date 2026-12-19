@@ -62,7 +62,7 @@ describe("a post from the page", () => {
 	test("the keep page has no form to post before its script runs, only the button", () => {
 		const html = renderToStaticMarkup(createElement(FormKeep, { token: "abc", newsletterName: "Field notes" }));
 		assert.doesNotMatch(html, /<form/);
-		assert.match(html, /<button[^>]*>Yes, keep sending it<\/button>/);
+		assert.match(html, /<button[^>]*>Да, оставить подписку<\/button>/);
 	});
 });
 

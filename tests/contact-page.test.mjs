@@ -475,7 +475,7 @@ describe("the contact page and its data", () => {
 		}
 
 		const asked = await renderUnsubscribePage(fromPage);
-		assert.ok(asked.includes("Unsubscribe from history-pending news?") && asked.includes("<form"), "it asks, as it asks subscribers");
+		assert.ok(asked.includes("Отписаться от рассылки «history-pending news»?") && asked.includes("<form"), "it asks, as it asks subscribers");
 		const answer = await unsubscribeFrom(user, fromPage, { isPage: true });
 		assert.equal(new URL(answer.headers.get("location")).searchParams.get("status"), "done");
 		assert.equal((await unsubscribeFrom(user, fromMailApp, { isPage: false })).status, 200);
@@ -495,7 +495,7 @@ describe("the contact page and its data", () => {
 			assert.deepEqual([status, statusChanges.map((change) => [change.from, change.to, change.via])], ["unsubscribed", [["pending", "unsubscribed", via]]], via);
 		}
 		const done = await renderUnsubscribePage(fromPage);
-		assert.ok(done.includes("You&#x27;re unsubscribed") && !done.includes("<form"));
+		assert.ok(done.includes("Вы отписались") && !done.includes("<form"));
 	});
 
 	test("bounces, complaints, imports, the list cleanup and the never-email list keep their changes too", async () => {

@@ -247,7 +247,7 @@ describe("blocked and canceled accounts", () => {
 		await m.Account.updateOne({ _id: user.accountId }, { $set: { subscriptionStatus: "canceled" } });
 		assert.equal((await signup(user, "too-late@example.org")).status, 402);
 		const formResult = await anonymous(() => m.archive.subscribe(null, form({ newsletter: user.slug, email: "visitor@example.org" })));
-		assert.deepEqual(formResult, { error: "This newsletter is not taking signups" });
+		assert.deepEqual(formResult, { error: "Подписка на эту рассылку сейчас закрыта." });
 		assert.equal(await getArchiveNewsletter(user.slug), null);
 
 		const newsletter = await (await import("../models/Newsletter.js")).default.findOne({ accountId: user.accountId }).lean();

@@ -45,7 +45,7 @@ test("unsubscribe and confirmation links can't stand in for each other", () => {
 test("the confirm page has no form to post before its script runs, only the button", () => {
 	const html = renderToStaticMarkup(createElement(FormConfirm, { token: "abc", newsletterName: "Field notes", fromEmail: "hi@example.com" }));
 	assert.doesNotMatch(html, /<form/);
-	assert.match(html, /<button[^>]*>Confirm my subscription<\/button>/);
+	assert.match(html, /<button[^>]*>Подтвердить подписку<\/button>/);
 });
 
 test("the confirmation email carries a clean link in both versions", () => {
@@ -105,16 +105,16 @@ Every Sunday, you'll get:
 test("the confirmation email's footer asks them to confirm, where other emails say they subscribed", () => {
 	const newsletter = { _id: REFERENCE.newsletterId, name: "Tom & Jerry", fromEmail: "hi@news.example.org", postalAddress: "1 Main St" };
 	const contact = { _id: REFERENCE.contactId, email: "reader@example.com" };
-	const reason = "You're receiving this to confirm you want emails from Tom & Jerry.";
+	const reason = "Подтвердите, что хотите получать «Tom & Jerry».";
 	const email = buildRecipientEmail({ campaign: getConfirmationContent(newsletter), newsletter, contact, messageId: null, confirmUrl: "https://mailcheap.test/confirm?token=abc" });
-	assert.ok(email.html.includes("You're receiving this to confirm you want emails from Tom &amp; Jerry. <a "), "escaped, Unsubscribe after it");
-	assert.ok(email.text.includes(`${reason}\nUnsubscribe: https://`));
-	assert.ok(!email.html.includes("you subscribed") && !email.text.includes("you subscribed"));
-	assert.ok(renderEmail({ ...getConfirmationContent(newsletter), newsletter, isConfirmation: true }).html.includes("to confirm you want emails from"), "and in its preview");
+	assert.ok(email.html.includes("Подтвердите, что хотите получать «Tom &amp; Jerry». <a "), "escaped, Unsubscribe after it");
+	assert.ok(email.text.includes(`${reason}\nОтписаться: https://`));
+	assert.ok(!email.html.includes("вы подписаны") && !email.text.includes("вы подписаны"));
+	assert.ok(renderEmail({ ...getConfirmationContent(newsletter), newsletter, isConfirmation: true }).html.includes("Подтвердите, что хотите получать"), "and in its preview");
 
 	const welcome = buildRecipientEmail({ campaign: { format: "rich", subject: "Hi", html: "<p>Hi</p>" }, newsletter, contact, messageId: null });
-	assert.ok(welcome.text.includes("You're receiving this because you subscribed to Tom & Jerry."));
-	assert.ok(!welcome.text.includes("to confirm you want emails"));
+	assert.ok(welcome.text.includes("Вы получили это письмо, потому что подписаны на «Tom & Jerry»."));
+	assert.ok(!welcome.text.includes("Подтвердите, что хотите получать"));
 });
 
 test("a confirmation email without its button can't be saved and never goes out", () => {

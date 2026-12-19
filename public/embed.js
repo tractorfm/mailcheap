@@ -17,7 +17,7 @@
 	var box = document.createElement("div");
 	var frame = document.createElement("iframe");
 	frame.src = origin + "/embed/" + encodeURIComponent(id);
-	frame.title = "Newsletter signup";
+	frame.title = "Подписка на рассылку";
 	frame.setAttribute("scrolling", "no");
 	// The form's own color scheme (lib/signup-form-page.js): a frame whose scheme differs from its page's gets an opaque backdrop.
 	frame.style.cssText = "display:block;width:100%;max-width:" + (script.getAttribute("data-width") || "480px") + ";height:50px;border:0;overflow:hidden;background:transparent;color-scheme:light dark";

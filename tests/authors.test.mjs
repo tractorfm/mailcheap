@@ -195,25 +195,25 @@ describe("the byline in emails", () => {
 	test("By and their name above the content, after their picture, in the HTML and the text", () => {
 		const { html, text } = renderEmail({ ...email, author: { name: "Tom & Jerry", imageUrl: PICTURE } });
 		assert.match(html, /<img src="https:\/\/cdn\.example\.com\/jane\.webp" width="24" height="24" alt=""/);
-		assert.match(html, />By Tom &amp; Jerry<\/span>/);
-		assert.ok(html.indexOf("By Tom") < html.indexOf("Hello"), "above the content");
-		assert.match(html, /Read online/, "next to the link to its page");
-		assert.match(text, /^Read online: https:\/\/notes\.example\.com\/p\/hi\n\nBy Tom & Jerry\n\nHello readers\./);
+		assert.match(html, />Автор: Tom &amp; Jerry<\/span>/);
+		assert.ok(html.indexOf("Автор: Tom") < html.indexOf("Hello"), "above the content");
+		assert.match(html, /Читать в браузере/, "next to the link to its page");
+		assert.match(text, /^Читать в браузере: https:\/\/notes\.example\.com\/p\/hi\n\nАвтор: Tom & Jerry\n\nHello readers\./);
 
 		const html5 = renderEmail({ ...email, format: "html", html: "<html><body><p>Hello</p></body></html>", author: { name: "Jane", imageUrl: null } }).html;
-		assert.match(html5, /<body>.*>By Jane<\/span><\/div>.*<p>Hello<\/p>/s, "above an email designed elsewhere too");
+		assert.match(html5, /<body>.*>Автор: Jane<\/span><\/div>.*<p>Hello<\/p>/s, "above an email designed elsewhere too");
 		assert.doesNotMatch(html5, /<img/);
 	});
 
 	test("a picture that isn't at an https:// address is left out, and emails without an author are as they were", () => {
 		const { html } = renderEmail({ ...email, author: { name: "Jane", imageUrl: "javascript:alert(1)" } });
 		assert.doesNotMatch(html, /<img/);
-		assert.match(html, />By Jane<\/span>/);
+		assert.match(html, />Автор: Jane<\/span>/);
 
 		const without = renderEmail(email);
 		assert.deepEqual(renderEmail({ ...email, author: null }), without);
-		assert.doesNotMatch(without.html, />By /);
-		assert.doesNotMatch(renderEmail({ ...email, author: { name: "Jane" }, isWebVersion: true }).html, />By /, "its page shows its own");
+		assert.doesNotMatch(without.html, />Автор: /);
+		assert.doesNotMatch(renderEmail({ ...email, author: { name: "Jane" }, isWebVersion: true }).html, />Автор: /, "its page shows its own");
 	});
 });
 
@@ -299,9 +299,9 @@ describe("writing and sending", () => {
 		const issued = emailsTo("reader@author-replies.example.org", before)[0];
 		for (const email of [tested, issued]) {
 			assert.equal(email.replyTo, "jane@example.com");
-			assert.match(email.html, />By Jane Doe<\/span>/);
+			assert.match(email.html, />Автор: Jane Doe<\/span>/);
 			assert.ok(email.html.includes(`src="${PICTURE}"`));
-			assert.match(email.text, /By Jane Doe/);
+			assert.match(email.text, /Автор: Jane Doe/);
 			assert.ok(!`${email.html}${email.text}`.includes("jane@example.com"), "their address is only where replies go");
 		}
 
@@ -310,7 +310,7 @@ describe("writing and sending", () => {
 		const from = sent.length;
 		assert.deepEqual(await as(user, () => m.campaigns.sendTestCampaign(quiet)), { ok: true });
 		const [email] = emailsTo("author-replies@example.com", from);
-		assert.doesNotMatch(email.html, />By /, "not shown in emails");
+		assert.doesNotMatch(email.html, />Автор: /, "not shown in emails");
 		assert.equal(email.replyTo, "jane@example.com", "replies still reach them");
 	});
 
@@ -326,7 +326,7 @@ describe("writing and sending", () => {
 		assert.deepEqual([renamed.author.name, renamed.author.email, renamed.author.imageUrl], ["Jane Smith", "smith@example.com", PICTURE]);
 		await runJobs();
 		const [email] = emailsTo("reader@author-page.example.org", before);
-		assert.match(email.html, />By Jane Doe<\/span>/, "its emails on their way stay as they were");
+		assert.match(email.html, />Автор: Jane Doe<\/span>/, "its emails on their way stay as they were");
 		assert.equal(email.replyTo, "jane@example.com");
 
 		const visit = await visitIssue(user, id);
@@ -334,7 +334,7 @@ describe("writing and sending", () => {
 		assert.match(visit.jsonLd, /"author":\{"@type":"Person","name":"Jane Smith"/);
 		assert.ok(!visit.jsonLd.includes("@example.com"), "never their address");
 		const byline = renderToStaticMarkup(createElement(m.BylineAuthor, { author: visit.byline }));
-		assert.match(byline, /By <span[^>]*>Jane Smith<\/span>/);
+		assert.match(byline, /Автор: <span[^>]*>Jane Smith<\/span>/);
 		assert.match(byline, /<img[^>]+src="https:\/\/cdn\.example\.com\/jane\.webp"/);
 
 		await as(user, () => m.campaigns.editAuthor(String(jane._id), { name: "Jane Smith", email: "smith@example.com", showOnWeb: false }));
@@ -387,7 +387,7 @@ describe("writing and sending", () => {
 		assert.equal((await runAtItsTime(user, older._id)).started, true);
 		await runJobs();
 		const [email] = emailsTo("reader@author-late.example.org", before);
-		assert.doesNotMatch(email.html, />By /);
+		assert.doesNotMatch(email.html, />Автор: /);
 		assert.equal(email.replyTo, "author-late@example.com", "replies go where they went before authors");
 	});
 
@@ -414,7 +414,7 @@ describe("writing and sending", () => {
 		await runJobs();
 		assert.equal((await load(user, paused._id)).status, "sent");
 		const [email] = emailsTo("reader@author-older.example.org", before);
-		assert.doesNotMatch(email.html, />By /, "no byline: it has no author");
+		assert.doesNotMatch(email.html, />Автор: /, "no byline: it has no author");
 		assert.equal(email.replyTo, "jane@example.com", "replies go to the newsletter's default author");
 
 		const rows = [{ email: "late@author-older.example.org", status: "active" }];

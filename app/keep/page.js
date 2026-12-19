@@ -9,7 +9,7 @@ import { findNewsletterAnywhere } from "@/lib/public-newsletters";
 
 // The URL carries the keep token: keep it out of search results and referrer headers.
 export const metadata = {
-	title: "Keep getting the newsletter",
+	title: "Продление подписки",
 	robots: { index: false, follow: false },
 	referrer: "no-referrer",
 };
@@ -21,7 +21,7 @@ export default async function KeepPage({ searchParams }) {
 	const newsletter = reference ? await getNewsletter(reference.newsletterId) : null;
 
 	return (
-		<main className="flex min-h-dvh items-center justify-center bg-background px-4 py-16">
+		<main lang="ru" className="flex min-h-dvh items-center justify-center bg-background px-4 py-16">
 			<StyleTheme theme={newsletter?.theme} />
 			{newsletter ? (
 				<FormKeep
@@ -30,8 +30,8 @@ export default async function KeepPage({ searchParams }) {
 					archiveUrl={newsletter.archiveEnabled ? getArchiveUrls(newsletter).siteIndex : null}
 				/>
 			) : (
-				<CardNotice icon={Link2Off} title="This link doesn't work">
-					It may be older than 90 days. Sign up again to keep getting the newsletter.
+				<CardNotice icon={Link2Off} title="Ссылка не работает">
+					Возможно, прошло больше 90 дней. Подпишитесь снова, чтобы получать рассылку.
 				</CardNotice>
 			)}
 		</main>
