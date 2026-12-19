@@ -4,6 +4,7 @@ import { CrispSessionGuard } from "@/components/SiteExtensions";
 import Toaster from "@/components/Toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { APP_NAME } from "@/lib/config";
+import { SOURCE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -29,6 +30,9 @@ export default function RootLayout({ children }) {
 					<Toaster />
 					{CrispSessionGuard && <CrispSessionGuard />}
 				</ProviderTheme>
+				<footer className="px-4 py-3 text-center text-sm text-muted-foreground">
+					<a className="underline underline-offset-2" href={SOURCE_URL}>Source code</a>
+				</footer>
 			</body>
 		</html>
 	);
